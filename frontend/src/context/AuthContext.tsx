@@ -49,24 +49,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token]);
 
   const signIn = async (provider: string, credentials: any) => {
-    const isSignUp = credentials.flow === 'signUp';
-    const endpoint = isSignUp ? '/auth/register' : '/auth/login';
+    try {
+      const isSignUp = credentials.flow === 'signUp';
+      const endpoint = isSignUp ? '/auth/register' : '/auth/login';
 
-    const res = await api.post(endpoint, {
-      name: credentials.name,
-      email: credentials.email,
-      password: credentials.password,
-    });
+      const res = await api.post(endpoint, {
+        name: credentials.name,
+        email: credentials.email,
+        password: credentials.password,
+      });
 
-    const data = res.data;
-    localStorage.setItem('tprs_token', data.token);
-    setToken(data.token);
-    setUser({
-      _id: data._id,
-      name: data.name,
-      email: data.email,
-      role: data.role,
-    });
+      const data = res.data;
+      localStorage.setItem('tprs_token', data.token);
+      setToken(data.token);
+      setUser({
+        _id: data._id,
+        name: data.name,
+        email: data.email,
+        role: data.role,
+      });
+    } catch (err: any) {
+      const serverMessage = err.response?.data?.message || err.message || 'Authentication failed. Please try again.';
+      throw new Error(serverMessage);
+    }
   };
 
   const signOut = async () => {
