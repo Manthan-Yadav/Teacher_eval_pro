@@ -27,5 +27,17 @@ export const connectDB = async () => {
     await mongoose.connect(uri);
     console.log(`[MongoDB] Embedded MongoMemoryServer connected at: ${uri}`);
   }
+
+  // Drop stale legacy indexes if present
+  try {
+    const usersColl = mongoose.connection.collection('users');
+    const indexes = await usersColl.indexes();
+    if (indexes.some((idx) => idx.name === 'phoneNo_1')) {
+      await usersColl.dropIndex('phoneNo_1');
+      console.log('[MongoDB] Successfully dropped legacy unique index: phoneNo_1');
+    }
+  } catch (e) {
+    // Ignore error if collection is empty/missing
+  }
 };
 
