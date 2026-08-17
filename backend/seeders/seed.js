@@ -30,7 +30,12 @@ export async function runSeed() {
 
     console.log('[Seed] Seeding Indian demo data into MongoDB...');
 
-    // Clear any partial collections
+    // Clear any partial collections and drop legacy indexes (e.g. phoneNo_1)
+    try { await User.collection.dropIndexes(); } catch (e) {}
+    try { await Teacher.collection.dropIndexes(); } catch (e) {}
+    try { await Department.collection.dropIndexes(); } catch (e) {}
+    try { await EvaluationCriteria.collection.dropIndexes(); } catch (e) {}
+
     await User.deleteMany({});
     await Department.deleteMany({});
     await AcademicSession.deleteMany({});
@@ -39,6 +44,9 @@ export async function runSeed() {
     await Evaluation.deleteMany({});
     await EvaluationResponse.deleteMany({});
     await Notification.deleteMany({});
+
+    await User.syncIndexes();
+    await Teacher.syncIndexes();
 
     // ----- Departments -----
     const deptIds = {};

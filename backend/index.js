@@ -59,8 +59,12 @@ const PORT = process.env.PORT || 5000;
 
 async function startServer() {
   await connectDB();
-  await runSeed();
-  await cleanupDuplicateEvaluations();
+  try {
+    await runSeed();
+    await cleanupDuplicateEvaluations();
+  } catch (err) {
+    console.warn(`[Seed Warning] Auto-seeding skipped/failed: ${err.message}`);
+  }
   app.listen(PORT, () => {
     console.log(`[Express] Server running on http://localhost:${PORT}`);
   });
