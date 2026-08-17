@@ -1,0 +1,11 @@
+{
+  "name": "teacher-performance-report-system",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "node backend/index.js",
+    "start": "node backend/index.js"
+  }
+}
